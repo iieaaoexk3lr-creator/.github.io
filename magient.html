@@ -122,7 +122,7 @@ html, body {
   align-items: center;
   justify-content: center;
   font-family: Arial, sans-serif;
-  font-size: clamp(60px, 18vw, 145px);
+  font-size: clamp(55px, 17vw, 140px);
   font-weight: bold;
   line-height: 1;
   user-select: none;
@@ -423,7 +423,7 @@ function updateCard(cardData) {
 
 
   // ----------------------------------------
-  // 中央スート＋数字
+  // 中央スート
   // ----------------------------------------
 
   centerSymbol.className = "center-symbol " + color;
@@ -431,11 +431,7 @@ function updateCard(cardData) {
   const centerSuit = document.createElement("div");
   centerSuit.textContent = symbol;
 
-  const centerRank = document.createElement("div");
-  centerRank.className = "center-rank";
-  centerRank.textContent = rankText;
-
-  centerSymbol.append(centerSuit, centerRank);
+  centerSymbol.append(centerSuit);
 
 }
 
