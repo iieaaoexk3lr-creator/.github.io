@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-
 <title></title>
 
 <style>
@@ -24,6 +23,24 @@ html, body {
   touch-action: manipulation;
 }
 
+/* マジック風タイトル */
+.page-title {
+  position: absolute;
+  top: 3%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-family: "Cinzel Decorative", "Yuji Syuku", "Yu Mincho", serif;
+  font-size: clamp(28px, 7vw, 52px);
+  font-weight: bold;
+  letter-spacing: .12em;
+  color: #d8b66a;
+  text-shadow:
+    0 0 5px rgba(218,180,85,.6),
+    0 0 15px rgba(218,180,85,.25);
+  pointer-events: none;
+}
+
 /* カード */
 .card-scene {
   width: min(65vw, 42vh);
@@ -31,6 +48,7 @@ html, body {
   perspective: 1200px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transform: translateY(4%);
 }
 
 .card {
@@ -64,19 +82,7 @@ html, body {
   color: #111;
 }
 
-/* 中央スート */
-.center-symbol {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Arial, sans-serif;
-  font-size: 52%;
-  line-height: 1;
-}
-
-/* 左上 */
+/* 左上・右下 */
 .corner {
   position: absolute;
   display: flex;
@@ -92,22 +98,42 @@ html, body {
   left: 7%;
 }
 
-/* 右下 */
 .corner.bottom {
   right: 7%;
   bottom: 7%;
   transform: rotate(180deg);
 }
 
+/* サイド数字 */
 .corner-rank {
-  font-size: clamp(22px, 7vw, 58px);
+  font-size: clamp(30px, 9vw, 72px);
 }
 
 .corner-suit {
-  font-size: clamp(18px, 5.5vw, 45px);
+  font-size: clamp(25px, 7vw, 58px);
 }
 
-/* 赤黒 */
+/* 中央 */
+.center-symbol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+  font-size: clamp(60px, 18vw, 145px);
+  font-weight: bold;
+  line-height: 1;
+  user-select: none;
+}
+
+.center-rank {
+  font-size: .85em;
+  line-height: 1;
+}
+
+/* 色 */
 .red {
   color: #d71920;
 }
@@ -190,16 +216,16 @@ html, body {
     height: min(45vw, 63vh);
   }
 
-  .center-symbol {
-    font-size: 52%;
-  }
-
   .corner-rank {
-    font-size: clamp(32px, 4vw, 60px);
+    font-size: clamp(42px, 5vw, 78px);
   }
 
   .corner-suit {
-    font-size: clamp(26px, 3vw, 48px);
+    font-size: clamp(34px, 4vw, 64px);
+  }
+
+  .center-symbol {
+    font-size: clamp(90px, 10vw, 180px);
   }
 }
 </style>
@@ -207,21 +233,29 @@ html, body {
 
 <body>
 
+<div class="page-title">予言トランプ</div>
+
 <div class="card-scene" id="cardScene">
   <div class="card" id="card">
 
+    <!-- 表面 -->
     <div class="card-face card-front" id="cardFront">
       <div class="corner top" id="topCorner"></div>
       <div class="center-symbol" id="centerSymbol"></div>
       <div class="corner bottom" id="bottomCorner"></div>
     </div>
 
+    <!-- 裏面 -->
     <div class="card-face card-back"></div>
 
   </div>
 </div>
 
 <script type="module">
+
+// ==========================================
+// Firebase SDK
+// ==========================================
 
 import { initializeApp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -231,6 +265,11 @@ import {
   ref,
   onValue
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+
+// ==========================================
+// Firebase設定
+// ==========================================
 
 const firebaseConfig = {
   apiKey: "AIzaSyC4DQhH_swesAD98Xyjg8d1lcWEkkrHrg",
@@ -245,13 +284,29 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+
+
+// ==========================================
+// Firebase参照
+// ==========================================
+
 const magiRef = ref(db, "magi");
+
+
+// ==========================================
+// HTML要素
+// ==========================================
 
 const card = document.getElementById("card");
 const cardScene = document.getElementById("cardScene");
 const topCorner = document.getElementById("topCorner");
 const bottomCorner = document.getElementById("bottomCorner");
 const centerSymbol = document.getElementById("centerSymbol");
+
+
+// ==========================================
+// カード情報
+// ==========================================
 
 const suitSymbols = {
   H: "♥",
@@ -269,27 +324,48 @@ const rankSymbols = {
 
 let currentCard = null;
 
-/* タップ・クリックで表裏反転 */
-cardScene.addEventListener("click", () => {
-  card.classList.toggle("flipped");
-});
 
-/* 数字の表示形式 */
+// ==========================================
+// 初期状態
+// 必ず裏面から開始
+// ==========================================
+
+card.classList.remove("flipped");
+
+
+// ==========================================
+// 数字表示変換
+// ==========================================
+
 function getRank(rank) {
   return rankSymbols[rank] || String(rank);
 }
 
-/* カード表面描画 */
+
+// ==========================================
+// カード反転
+// ==========================================
+
+cardScene.addEventListener("click", () => {
+  card.classList.toggle("flipped");
+});
+
+
+// ==========================================
+// カード表面描画
+// ==========================================
+
 function updateCard(cardData) {
 
   if (!cardData || cardData === currentCard) return;
 
   currentCard = cardData;
 
-  topCorner.innerHTML = "";
-  bottomCorner.innerHTML = "";
-  centerSymbol.innerHTML = "";
+  topCorner.replaceChildren();
+  bottomCorner.replaceChildren();
+  centerSymbol.replaceChildren();
 
+  // Joker
   if (cardData === "JOKER") {
 
     const joker = document.createElement("div");
@@ -297,13 +373,19 @@ function updateCard(cardData) {
     joker.textContent = "Joker";
 
     centerSymbol.appendChild(joker);
+
     return;
   }
 
+  // 通常カード
   const suit = cardData.charAt(0);
   const rank = cardData.slice(1);
 
-  const symbol = suitSymbols[suit] || "♠";
+  const symbol = suitSymbols[suit];
+
+  // 不正なカードデータは描画しない
+  if (!symbol || !rank) return;
+
   const color =
     suit === "H" || suit === "D"
       ? "red"
@@ -311,7 +393,11 @@ function updateCard(cardData) {
 
   const rankText = getRank(rank);
 
-  /* 左上・右下 */
+
+  // ----------------------------------------
+  // 左上・右下
+  // ----------------------------------------
+
   function createCorner() {
 
     const rankElement = document.createElement("div");
@@ -323,6 +409,7 @@ function updateCard(cardData) {
     suitElement.textContent = symbol;
 
     const wrapper = document.createDocumentFragment();
+
     wrapper.append(rankElement, suitElement);
 
     return wrapper;
@@ -334,12 +421,29 @@ function updateCard(cardData) {
   topCorner.appendChild(createCorner());
   bottomCorner.appendChild(createCorner());
 
-  /* 中央の大きなスート */
+
+  // ----------------------------------------
+  // 中央スート＋数字
+  // ----------------------------------------
+
   centerSymbol.className = "center-symbol " + color;
-  centerSymbol.textContent = symbol;
+
+  const centerSuit = document.createElement("div");
+  centerSuit.textContent = symbol;
+
+  const centerRank = document.createElement("div");
+  centerRank.className = "center-rank";
+  centerRank.textContent = rankText;
+
+  centerSymbol.append(centerSuit, centerRank);
+
 }
 
-/* Firebase同期 */
+
+// ==========================================
+// Firebaseリアルタイム同期
+// ==========================================
+
 onValue(magiRef, snapshot => {
 
   if (!snapshot.exists()) return;
