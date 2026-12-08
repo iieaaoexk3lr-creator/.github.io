@@ -2,524 +2,355 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>予言トランプ｜演者用</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<title></title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #151515;
-      color: #fff;
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    h1 {
-      margin: 0 0 10px;
-      font-size: 24px;
-      letter-spacing: 2px;
-    }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
 
-    #connectionStatus {
-      font-size: 13px;
-      color: #aaa;
-      margin-bottom: 20px;
-    }
+/* カード */
+.card-scene {
+  width: min(65vw, 42vh);
+  height: min(97vw, 63vh);
+  perspective: 1200px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    .card-area {
-      width: min(70vw, 360px);
-      aspect-ratio: 5 / 7;
-      perspective: 1000px;
-      margin-bottom: 25px;
-    }
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
 
-    .card {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.6s;
-    }
+.card.flipped {
+  transform: rotateY(180deg);
+}
 
-    .card.face-down {
-      transform: rotateY(180deg);
-    }
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
 
-    .card-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 18px;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+/* 表面 */
+.card-front {
+  background: #fff;
+  border: 5px solid #f4f4f4;
+  box-shadow:
+    0 12px 35px rgba(0,0,0,.45),
+    inset 0 0 0 1px #ddd;
+  color: #111;
+}
 
-    /* カード表面 */
-    .card-front {
-      background: #fff;
-      color: #111;
-      border: 5px solid #ddd;
-    }
+/* 中央スート */
+.center-symbol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+  font-size: 52%;
+  line-height: 1;
+}
 
-    .card-front.red {
-      color: #d21f36;
-    }
+/* 左上 */
+.corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  line-height: .95;
+}
 
-    .card-front.black {
-      color: #111;
-    }
+.corner.top {
+  top: 7%;
+  left: 7%;
+}
 
-    .card-center {
-      text-align: center;
-      line-height: 1;
-    }
+/* 右下 */
+.corner.bottom {
+  right: 7%;
+  bottom: 7%;
+  transform: rotate(180deg);
+}
 
-    #cardRank {
-      display: block;
-      font-size: clamp(70px, 18vw, 120px);
-      font-weight: bold;
-    }
+.corner-rank {
+  font-size: clamp(22px, 7vw, 58px);
+}
 
-    #cardSuit {
-      display: block;
-      font-size: clamp(90px, 22vw, 150px);
-      margin-top: 10px;
-    }
+.corner-suit {
+  font-size: clamp(18px, 5.5vw, 45px);
+}
 
-    #jokerText {
-      font-size: clamp(45px, 12vw, 80px);
-      font-weight: bold;
-      display: none;
-    }
+/* 赤黒 */
+.red {
+  color: #d71920;
+}
 
-    /* カード裏面 */
-    .card-back {
-      transform: rotateY(180deg);
-      background:
-        repeating-linear-gradient(
-          45deg,
-          #173d75,
-          #173d75 8px,
-          #245596 8px,
-          #245596 16px
-        );
-      border: 8px solid #eee;
-    }
+.black {
+  color: #111;
+}
 
-    .card-back-inner {
-      width: 85%;
-      height: 90%;
-      border: 3px solid #fff;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 55px;
-      font-weight: bold;
-      color: #fff;
-      text-shadow: 2px 2px 4px #000;
-    }
+/* Joker */
+.joker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  font-size: clamp(42px, 13vw, 110px);
+  color: #b20d20;
+}
 
-    #cardInfo {
-      min-height: 24px;
-      margin-bottom: 20px;
-      color: #bbb;
-      font-size: 14px;
-    }
+/* 裏面 */
+.card-back {
+  transform: rotateY(180deg);
+  background-color: #b20d20;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 10px,
+      rgba(255,255,255,.16) 10px 12px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 10px,
+      rgba(255,255,255,.16) 10px 12px
+    );
+  border: 5px solid #f5e9e9;
+  box-shadow:
+    0 12px 35px rgba(0,0,0,.45),
+    inset 0 0 0 3px #e9c5c5,
+    inset 0 0 0 8px #8e0718;
+}
 
-    .controls {
-      width: min(90vw, 360px);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+.card-back::before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border: 3px solid rgba(255,255,255,.75);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 14px,
+      rgba(255,255,255,.22) 14px 16px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 14px,
+      rgba(255,255,255,.22) 14px 16px
+    );
+}
 
-    button {
-      width: 100%;
-      min-height: 55px;
-      border: none;
-      border-radius: 10px;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.card-back::after {
+  content: "";
+  position: absolute;
+  width: 38%;
+  height: 25%;
+  left: 31%;
+  top: 37.5%;
+  border: 4px solid #fff;
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 0 5px rgba(255,255,255,.18),
+    inset 0 0 0 4px rgba(255,255,255,.25);
+}
 
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+/* PC */
+@media (min-width: 700px) {
+  .card-scene {
+    width: min(30vw, 42vh);
+    height: min(45vw, 63vh);
+  }
 
-    #flipButton {
-      background: #e6b83f;
-      color: #222;
-    }
+  .center-symbol {
+    font-size: 52%;
+  }
 
-    #flipButton:active {
-      background: #c99b28;
-    }
+  .corner-rank {
+    font-size: clamp(32px, 4vw, 60px);
+  }
 
-    #refreshButton {
-      background: #444;
-      color: #fff;
-      font-size: 14px;
-      min-height: 42px;
-    }
-
-    .note {
-      margin-top: 20px;
-      color: #777;
-      font-size: 12px;
-      text-align: center;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 500px) {
-      .card-area {
-        width: min(75vw, 300px);
-      }
-    }
-  </style>
+  .corner-suit {
+    font-size: clamp(26px, 3vw, 48px);
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <h1>予言トランプ</h1>
+<div class="card-scene" id="cardScene">
+  <div class="card" id="card">
 
-  <div id="connectionStatus">Firebase接続中...</div>
-
-  <div class="card-area">
-    <div id="card" class="card face-down">
-
-      <div id="cardFront" class="card-face card-front black">
-        <div class="card-center">
-          <span id="cardRank">?</span>
-          <span id="cardSuit">?</span>
-          <span id="jokerText">JOKER</span>
-        </div>
-      </div>
-
-      <div class="card-face card-back">
-        <div class="card-back-inner">
-          MAGIC
-        </div>
-      </div>
-
+    <div class="card-face card-front" id="cardFront">
+      <div class="corner top" id="topCorner"></div>
+      <div class="center-symbol" id="centerSymbol"></div>
+      <div class="corner bottom" id="bottomCorner"></div>
     </div>
+
+    <div class="card-face card-back"></div>
+
   </div>
+</div>
+
+<script type="module">
+
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-  <div id="cardInfo">カード情報を取得しています</div>
-
-  <div class="controls">
-    <button id="flipButton" disabled>
-      カードを表にする
-    </button>
-
-    <button id="refreshButton" disabled>
-      表示を再読み込み
-    </button>
-  </div>
-
-  <div class="note">
-    協力者が送信したカードが自動的に反映されます。<br>
-    カードの裏表はこの画面から操作できます。
-  </div>
-
-  <script type="module">
-    // =========================================
-    // Firebase SDK v10
-    // =========================================
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-    import {
-      getDatabase,
-      ref,
-      onValue,
-      runTransaction
-    } from
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-
-    // =========================================
-    // Firebase設定
-    // =========================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyC4DQhH_swesAD98Xyjg8d1lcWEkkrHrgw",
-      authDomain: "gamehistory-m84.firebaseapp.com",
-      databaseURL: "https://gamehistory-m84-default-rtdb.firebaseio.com",
-      projectId: "gamehistory-m84",
-      storageBucket: "gamehistory-m84.firebasestorage.app",
-      messagingSenderId: "475761727837",
-      appId: "1:475761727837:web:06d07e1ab4120a7ccaf0b4",
-      measurementId: "G-3636W6LC4F"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    // magicont.html と同じ保存先
-    const magiRef = ref(db, "magi");
-
-
-    // =========================================
-    // HTML要素
-    // =========================================
-    const connectionStatus =
-      document.getElementById("connectionStatus");
-
-    const cardElement =
-      document.getElementById("card");
-
-    const cardFront =
-      document.getElementById("cardFront");
-
-    const cardRank =
-      document.getElementById("cardRank");
-
-    const cardSuit =
-      document.getElementById("cardSuit");
-
-    const jokerText =
-      document.getElementById("jokerText");
-
-    const cardInfo =
-      document.getElementById("cardInfo");
-
-    const flipButton =
-      document.getElementById("flipButton");
-
-    const refreshButton =
-      document.getElementById("refreshButton");
-
-
-    // =========================================
-    // 現在の状態
-    // =========================================
-    let firebaseReady = false;
-    let currentData = null;
-    let isUpdating = false;
-
-
-    // =========================================
-    // 初期データ
-    // =========================================
-    const initialData = {
-      currentCard: "♥ 1",
-      suit: "♥",
-      rank: "1",
-      isFaceUp: false,
-      triggerReveal: false,
-      updatedAt: Date.now(),
-      phase: "initial",
-      revision: 0
-    };
-
-
-    // =========================================
-    // Firebase初期化
-    // 既存データがあれば上書きしない
-    // =========================================
-    async function initializeMagiData() {
-      try {
-        const result = await runTransaction(
-          magiRef,
-          data => {
-            // 既存データがあればそのまま維持する
-            if (data !== null) {
-              return data;
-            }
-
-            // データが存在しない場合だけ初期データを作成
-            return initialData;
-          }
-        );
-
-        if (!result.committed) {
-          throw new Error("Firebaseの初期化に失敗しました");
-        }
-
-        firebaseReady = true;
-
-        connectionStatus.textContent = "Firebase接続済み";
-        connectionStatus.style.color = "#65d68a";
-
-        flipButton.disabled = false;
-        refreshButton.disabled = false;
-
-        // 初期化完了後にリアルタイム監視を開始
-        startListening();
-
-      } catch (error) {
-        console.error("初期化エラー:", error);
-
-        connectionStatus.textContent =
-          "Firebase接続エラー";
-
-        connectionStatus.style.color = "#ff6666";
-      }
-    }
-
-
-    // =========================================
-    // Firebaseリアルタイム監視
-    // =========================================
-    function startListening() {
-      onValue(
-        magiRef,
-        snapshot => {
-          if (!snapshot.exists()) {
-            cardInfo.textContent = "カードデータがありません";
-            return;
-          }
-
-          currentData = snapshot.val();
-
-          renderCard(currentData);
-        },
-        error => {
-          console.error("監視エラー:", error);
-
-          connectionStatus.textContent =
-            "データ取得エラー";
-
-          connectionStatus.style.color = "#ff6666";
-        }
-      );
-    }
-
-
-    // =========================================
-    // カード表示
-    // =========================================
-    function renderCard(data) {
-      const suit = data.suit ?? "♥";
-      const rank = data.rank ?? "1";
-      const isFaceUp = data.isFaceUp === true;
-
-      const isJoker = suit === "Joker";
-
-      // Joker表示
-      if (isJoker) {
-        cardRank.style.display = "none";
-        cardSuit.style.display = "none";
-        jokerText.style.display = "block";
-      } else {
-        cardRank.style.display = "block";
-        cardSuit.style.display = "block";
-        jokerText.style.display = "none";
-
-        cardRank.textContent = rank;
-        cardSuit.textContent = suit;
-      }
-
-      // 赤・黒の判定
-      if (suit === "♥" || suit === "♦") {
-        cardFront.classList.add("red");
-        cardFront.classList.remove("black");
-      } else {
-        cardFront.classList.add("black");
-        cardFront.classList.remove("red");
-      }
-
-      // 裏表の表示
-      if (isFaceUp) {
-        cardElement.classList.remove("face-down");
-        flipButton.textContent = "カードを裏にする";
-      } else {
-        cardElement.classList.add("face-down");
-        flipButton.textContent = "カードを表にする";
-      }
-
-      cardInfo.textContent =
-        `現在のカード：${data.currentCard ?? `${suit} ${rank}`}`;
-
-      // 操作中でなければボタンを有効化
-      if (!isUpdating) {
-        flipButton.disabled = !firebaseReady;
-      }
-    }
-
-
-    // =========================================
-    // カードの裏表を変更
-    // =========================================
-    async function toggleCard() {
-      if (!firebaseReady || isUpdating) return;
-
-      isUpdating = true;
-      flipButton.disabled = true;
-
-      try {
-        const result = await runTransaction(
-          magiRef,
-          data => {
-            if (data === null) return;
-
-            return {
-              ...data,
-              isFaceUp: !data.isFaceUp,
-              updatedAt: Date.now(),
-              revision: (data.revision ?? 0) + 1
-            };
-          }
-        );
-
-        if (!result.committed) {
-          throw new Error("カードの変更に失敗しました");
-        }
-
-      } catch (error) {
-        console.error("カード変更エラー:", error);
-        alert("カードの変更に失敗しました。通信状態を確認してください。");
-
-      } finally {
-        isUpdating = false;
-        flipButton.disabled = !firebaseReady;
-
-        // 最新の状態を表示
-        if (currentData) {
-          renderCard(currentData);
-        }
-      }
-    }
-
-
-    // =========================================
-    // 表示の再読み込み
-    // =========================================
-    function refreshCard() {
-      if (!currentData) return;
-
-      renderCard(currentData);
-    }
-
-
-    // =========================================
-    // ボタンイベント
-    // =========================================
-    flipButton.addEventListener("click", toggleCard);
-    refreshButton.addEventListener("click", refreshCard);
-
-
-    // =========================================
-    // 起動
-    // =========================================
-    initializeMagiData();
-
-  </script>
+const firebaseConfig = {
+  apiKey: "AIzaSyC4DQhH_swesAD98Xyjg8d1lcWEkkrHrg",
+  authDomain: "gamehistory-m84.firebaseapp.com",
+  databaseURL: "https://gamehistory-m84-default-rtdb.firebaseio.com",
+  projectId: "gamehistory-m84",
+  storageBucket: "gamehistory-m84.firebasestorage.app",
+  messagingSenderId: "475761727837",
+  appId: "1:475761727837:web:06d07e1ab4120a7ccaf0b4",
+  measurementId: "G-3636W6LC4F"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const magiRef = ref(db, "magi");
+
+const card = document.getElementById("card");
+const cardScene = document.getElementById("cardScene");
+const topCorner = document.getElementById("topCorner");
+const bottomCorner = document.getElementById("bottomCorner");
+const centerSymbol = document.getElementById("centerSymbol");
+
+const suitSymbols = {
+  H: "♥",
+  S: "♠",
+  D: "♦",
+  C: "♣"
+};
+
+const rankSymbols = {
+  1: "A",
+  11: "J",
+  12: "Q",
+  13: "K"
+};
+
+let currentCard = null;
+
+/* タップ・クリックで表裏反転 */
+cardScene.addEventListener("click", () => {
+  card.classList.toggle("flipped");
+});
+
+/* 数字の表示形式 */
+function getRank(rank) {
+  return rankSymbols[rank] || String(rank);
+}
+
+/* カード表面描画 */
+function updateCard(cardData) {
+
+  if (!cardData || cardData === currentCard) return;
+
+  currentCard = cardData;
+
+  topCorner.innerHTML = "";
+  bottomCorner.innerHTML = "";
+  centerSymbol.innerHTML = "";
+
+  if (cardData === "JOKER") {
+
+    const joker = document.createElement("div");
+    joker.className = "joker";
+    joker.textContent = "Joker";
+
+    centerSymbol.appendChild(joker);
+    return;
+  }
+
+  const suit = cardData.charAt(0);
+  const rank = cardData.slice(1);
+
+  const symbol = suitSymbols[suit] || "♠";
+  const color =
+    suit === "H" || suit === "D"
+      ? "red"
+      : "black";
+
+  const rankText = getRank(rank);
+
+  /* 左上・右下 */
+  function createCorner() {
+
+    const rankElement = document.createElement("div");
+    rankElement.className = "corner-rank";
+    rankElement.textContent = rankText;
+
+    const suitElement = document.createElement("div");
+    suitElement.className = "corner-suit";
+    suitElement.textContent = symbol;
+
+    const wrapper = document.createDocumentFragment();
+    wrapper.append(rankElement, suitElement);
+
+    return wrapper;
+  }
+
+  topCorner.className = "corner top " + color;
+  bottomCorner.className = "corner bottom " + color;
+
+  topCorner.appendChild(createCorner());
+  bottomCorner.appendChild(createCorner());
+
+  /* 中央の大きなスート */
+  centerSymbol.className = "center-symbol " + color;
+  centerSymbol.textContent = symbol;
+}
+
+/* Firebase同期 */
+onValue(magiRef, snapshot => {
+
+  if (!snapshot.exists()) return;
+
+  const data = snapshot.val();
+
+  updateCard(data.currentCard);
+
+});
+
+</script>
 
 </body>
 </html>
